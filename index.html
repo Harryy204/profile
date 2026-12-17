@@ -1,0 +1,1400 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Tâm Nguyễn · Harry | Developer</title>
+    <script>
+      const avatarUrl = "";
+    </script>
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        --ink: #faf9ff;
+        --muted: #c4c4df;
+        --line: #ffffff1e;
+        --hover: #ffffff10;
+        margin: 0;
+        color: var(--ink);
+        background: #0e1026;
+        font:
+          16px system-ui,
+          sans-serif;
+        display: grid;
+        place-items: center;
+        min-height: 100svh;
+        padding: clamp(147px, 21svh, 220px) 14px 44px;
+        grid-template-columns: minmax(0, 1fr);
+      }
+      body.day {
+        --ink: #182342;
+        --muted: #55627a;
+        --line: #e5e8f2;
+        --hover: #f0f2fd;
+      }
+      canvas,
+      .orbit {
+        position: fixed;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        pointer-events: none;
+        z-index: -1;
+      }
+      .orbit {
+        overflow: hidden;
+      }
+      .orbit i {
+        position: absolute;
+        top: 0;
+        left: 0;
+        display: block;
+        border-radius: 50%;
+        width: clamp(34px, 5vw, 66px);
+        aspect-ratio: 1;
+        will-change: transform;
+      }
+      #sun {
+        background: radial-gradient(circle at 42% 38%, #fffedf, #ffda72);
+        box-shadow:
+          0 0 25px #ffe18f,
+          0 0 80px #ffcc6399;
+      }
+      #moon {
+        background: #fff8dc;
+        mask: radial-gradient(circle at 71% 30%, transparent 44%, black 46%);
+        -webkit-mask: radial-gradient(
+          circle at 71% 30%,
+          transparent 44%,
+          black 46%
+        );
+      }
+      #skyDay,
+      #ridgeDay {
+        opacity: 0;
+        transition: opacity 1.4s ease-in-out;
+      }
+      .day #skyDay,
+      .day #ridgeDay {
+        opacity: 1;
+      }
+
+      button,
+      a {
+        font: inherit;
+        color: inherit;
+        cursor: pointer;
+        text-decoration: none;
+        display: flex;
+        align-items: center;
+        gap: 16px;
+        touch-action: manipulation;
+        font-weight: 600;
+        border: none;
+        border-radius: 14px;
+        transition:
+          background 0.25s,
+          transform 0.24s,
+          color 0.4s;
+      }
+      button {
+        justify-content: center;
+      }
+      #mode {
+        border-radius: 50%;
+        width: 46px;
+        height: 46px;
+        background: #202341cc;
+        border: 1px solid #ffffff52;
+      }
+      .day #mode {
+        background: white;
+        box-shadow: 0 5px 18px #26355324;
+      }
+      svg {
+        width: 24px;
+        height: 24px;
+        flex: none;
+        fill: currentColor;
+        transition: transform 0.3s;
+      }
+      #mode svg {
+        width: 21px;
+      }
+      #mode:hover svg {
+        transform: rotate(30deg);
+      }
+
+      body {
+        padding: clamp(114px, 17svh, 180px) 16px 38px;
+        grid-template-columns: minmax(0, 1fr);
+      }
+      main {
+        width: min(100%, 424px);
+        text-align: center;
+      }
+      h1,
+      p {
+        margin: 0;
+      }
+      #avatar {
+        display: block;
+        object-fit: cover;
+        border-radius: 50%;
+      }
+      nav {
+        display: grid;
+        gap: 10px;
+      }
+      nav a {
+        position: relative;
+        isolation: isolate;
+        overflow: hidden;
+        min-height: 54px;
+        transition:
+          transform 0.23s,
+          background 0.23s,
+          box-shadow 0.23s;
+      }
+      .day :focus-visible {
+        outline-color: #4328a7;
+      }
+      @media (max-height: 720px) {
+        body {
+          padding: 86px 13px 26px;
+        }
+      }
+
+      main {
+        --panel: #1b192e;
+        --bar: #26233d;
+        --accent: #ffca97;
+        --type: #c3acff;
+        --name: #ffffff;
+        --muted: #d0cde3;
+        --rule: #433d5d;
+        --focus: #332e50;
+        width: min(100%, 526px);
+        background: var(--panel);
+        border: 1px solid var(--rule);
+        color: #f5f7ff;
+        text-align: left;
+        border-radius: 24px;
+        overflow: hidden;
+        box-shadow: 0 28px 70px #07092370;
+        transition:
+          color 0.35s,
+          background 0.35s;
+      }
+      .day main {
+        --panel: #ffffff;
+        --bar: #f6f3ff;
+        --accent: #9b481c;
+        --type: #633bc9;
+        --muted: #526179;
+        --rule: #dce2ee;
+        --focus: #f4efff;
+        color: #151e35;
+        box-shadow: 0 24px 65px #18224d44;
+      }
+      .bar,
+      .intro,
+      nav,
+      footer {
+        font:
+          500 15px/1.5 ui-monospace,
+          Consolas,
+          "Liberation Mono",
+          monospace;
+      }
+      .bar {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        position: relative;
+        height: 54px;
+        background: var(--bar);
+        color: var(--muted);
+        border-bottom: 1px solid var(--rule);
+      }
+      .lights {
+        position: absolute;
+        left: 21px;
+        width: 11px;
+        height: 11px;
+        border-radius: 50%;
+        background: #ff7169;
+        box-shadow:
+          18px 0 #ffca59,
+          36px 0 #50d692;
+      }
+      .identity {
+        display: flex;
+        align-items: center;
+        gap: 22px;
+        padding: 30px 32px 25px;
+      }
+      #avatar {
+        width: 88px;
+        height: 88px;
+        border: 3px solid var(--panel);
+        box-shadow: 0 0 0 2px var(--accent);
+      }
+      h1 {
+        font-size: clamp(1.8rem, 5vw, 2.65rem);
+        letter-spacing: -0.05em;
+        line-height: 1.15;
+        margin: 4px 0 7px;
+      }
+      p {
+        font-size: 16px;
+        color: var(--muted);
+      }
+      .intro {
+        color: var(--accent);
+      }
+      .caret {
+        display: inline-block;
+        width: 0.5em;
+        height: 1em;
+        background: currentColor;
+        vertical-align: -0.13em;
+      }
+      @media (prefers-reduced-motion: no-preference) {
+        .caret {
+          animation: blink 1.15s steps(2, end) infinite;
+        }
+      }
+      @keyframes blink {
+        50% {
+          opacity: 0.15;
+        }
+      }
+
+      .tab {
+        display: flex;
+        gap: 9px;
+        align-items: center;
+        font-size: 14px;
+      }
+      .tab b {
+        /* background: #3178c6; */
+        color: white;
+        font: 700 11px/20px system-ui;
+        width: 40px;
+        text-align: center;
+        border-radius: 4px;
+      }
+      #mode,
+      .day #mode {
+        width: 40px;
+        height: 40px;
+        position: absolute;
+        right: 10px;
+        background: transparent;
+        color: inherit;
+        border: none;
+        box-shadow: none;
+      }
+      #mode:hover,
+      .day #mode:hover {
+        background: var(--focus);
+        color: var(--accent);
+      }
+      .intro {
+        display: flex;
+        align-items: center;
+        gap: 4px;
+      }
+      .greeting {
+        display: inline-block;
+        overflow: hidden;
+        white-space: nowrap;
+        width: max-content;
+      }
+      @keyframes typeGreeting {
+        from {
+          width: 0;
+        }
+        to {
+          width: 20ch;
+        }
+      }
+      @media (prefers-reduced-motion: no-preference) {
+        .greeting {
+          animation: typeGreeting 2s steps(20, end) both;
+        }
+      }
+      nav {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 0;
+        padding: 0 24px 20px;
+      }
+      nav a {
+        font:
+          650 16px/1.3 system-ui,
+          sans-serif;
+        border: 1px solid var(--rule);
+        background: var(--bar);
+        padding: 15px 18px;
+        min-height: 78px;
+        gap: 14px;
+        border-radius: 16px;
+      }
+
+      nav a svg {
+        width: 27px;
+        height: 27px;
+      }
+
+      .banner {
+        position: relative;
+        display: flex;
+        align-items: center;
+        overflow: hidden;
+        border-radius: 16px;
+        cursor: default;
+        background: #252050;
+        color: white;
+        padding: 0 22px;
+        min-height: 110px;
+        font-size: 23px;
+        letter-spacing: -0.6px;
+        border-color: #8279b6;
+      }
+
+      .banner span {
+        position: relative;
+        z-index: 1;
+        background: #191930;
+        color: white;
+        border: 1px solid #ffffff70;
+        border-radius: 10px;
+        padding: 7px 13px;
+        font:
+          650 17px/1.25 system-ui,
+          sans-serif;
+      }
+      .day .banner span {
+        background: white;
+        color: #192440;
+        border-color: #29204226;
+      }
+      .banner::after {
+        content: none;
+        display: none;
+      }
+      .banner,
+      .banner .scene {
+        opacity: 1;
+        filter: none;
+        animation: none;
+      }
+      .banner .scene {
+        pointer-events: none;
+      }
+
+      .banner .scene {
+        position: absolute;
+        right: 0;
+        top: 0;
+        height: 100%;
+        width: 100%;
+        --high: #302773;
+        --low: #fa937c;
+        --peak: #645598;
+        --wood: #382f68;
+        --ground: #161535;
+        --roof: #271938;
+        --window: #ffe280;
+      }
+      .day .banner .scene {
+        --high: #6195d7;
+        --low: #ffe5a0;
+        --peak: #8c94c9;
+        --wood: #496887;
+        --ground: #283f53;
+        --roof: #753f58;
+        --window: #fff1c9;
+      }
+
+      .day .nightStars {
+        opacity: 0;
+      }
+      .scene stop {
+        transition: stop-color 0.7s;
+      }
+
+      .puff {
+        opacity: 0.65;
+        transform-box: fill-box;
+        transform-origin: center;
+      }
+      @keyframes smoke {
+        0% {
+          transform: translate(0, 1px) scale(0);
+        }
+        30% {
+          transform: translate(1px, -2px) scale(0.8);
+        }
+        65% {
+          transform: translate(3px, -6px) scale(1);
+        }
+        100% {
+          transform: translate(5px, -10px) scale(0);
+        }
+      }
+      @media (prefers-reduced-motion: no-preference) {
+        .puff {
+          animation: smoke 2.7s linear infinite;
+        }
+        .puff.second {
+          animation-delay: -1.35s;
+        }
+      }
+      footer {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 11px 24px;
+        border-top: 1px solid var(--rule);
+        background: var(--bar);
+        color: var(--muted);
+        font-size: 14px;
+      }
+      footer span:first-child {
+        color: var(--type);
+      }
+      footer span:last-child {
+        color: var(--accent);
+        font-size: 21px;
+        line-height: 1;
+      }
+      footer span:nth-child(2) {
+        font-family: system-ui, sans-serif;
+        font-size: 15px;
+      }
+      .bar,
+      footer {
+        transition:
+          background-color 0.35s,
+          color 0.35s;
+      }
+      .identity {
+        background: radial-gradient(
+          ellipse at 14% 48%,
+          #ab80ff1f,
+          transparent 55%
+        );
+      }
+      .identity strong {
+        color: var(--name);
+      }
+      .hand {
+        display: inline-block;
+        transform-origin: 75% 85%;
+      }
+      @media (prefers-reduced-motion: no-preference) {
+        .hand {
+          animation: waveHello 1.45s 0.5s both;
+        }
+        .identity:hover .hand {
+          animation: waveAgain 1s;
+        }
+      }
+      @keyframes waveHello {
+        0%,
+        100% {
+          transform: rotate(0);
+        }
+        18%,
+        52%,
+        82% {
+          transform: rotate(20deg);
+        }
+        34%,
+        68% {
+          transform: rotate(-10deg);
+        }
+      }
+      @keyframes waveAgain {
+        0%,
+        100% {
+          transform: rotate(0);
+        }
+        20%,
+        60% {
+          transform: rotate(18deg);
+        }
+        40%,
+        80% {
+          transform: rotate(-9deg);
+        }
+      }
+
+      @media (max-width: 485px) {
+        .identity {
+          gap: 15px;
+          padding: 23px 18px;
+        }
+        #avatar {
+          width: 65px;
+          height: 65px;
+        }
+        h1 {
+          font-size: clamp(1.34rem, 6.4vw, 1.7rem);
+        }
+        p {
+          font-size: 14px;
+        }
+        nav {
+          padding: 0 12px 14px;
+          gap: 0;
+        }
+        nav a {
+          padding: 12px;
+          gap: 10px;
+          font-size: 15px;
+          min-height: 70px;
+        }
+        nav a svg {
+          width: 22px;
+          height: 22px;
+        }
+
+        .banner {
+          padding: 0 14px;
+          min-height: 94px;
+          font-size: 20px;
+        }
+
+        footer {
+          padding: 11px 16px;
+        }
+        .lights {
+          left: 14px;
+          width: 9px;
+          height: 9px;
+          box-shadow:
+            14px 0 #ffca59,
+            28px 0 #50d692;
+        }
+      }
+      @media (max-width: 360px) {
+        body {
+          padding-inline: 9px;
+        }
+        nav a {
+          padding: 9px;
+          gap: 7px;
+          font-size: 14px;
+        }
+        .identity {
+          padding-inline: 14px;
+        }
+        .banner {
+          font-size: 18px;
+        }
+      }
+
+      .banner {
+        margin-bottom: 12px;
+      }
+      nav a {
+        position: relative;
+        min-height: 55px;
+        padding: 8px 16px;
+        gap: 13px;
+        border: 0;
+        border-radius: 0;
+        background: transparent;
+        font:
+          600 16px/1.3 system-ui,
+          sans-serif;
+        transition:
+          background-color 0.22s,
+          border-radius 0.22s;
+      }
+      nav a:not(:last-child) {
+        background-image: linear-gradient(var(--rule), var(--rule));
+        background-size: calc(100% - 74px) 1px;
+        background-position: 58px bottom;
+        background-repeat: no-repeat;
+      }
+      nav a::before {
+        content: "";
+        position: absolute;
+        inset: 11px auto 11px 0;
+        width: 4px;
+        border-radius: 0 5px 5px 0;
+        background: var(--tint);
+        transform: translateX(-5px) scaleY(0.3);
+        transition: transform 0.26s cubic-bezier(0.2, 0.8, 0.3, 1);
+      }
+      nav a::after {
+        content: "";
+        position: absolute;
+        inset: 0;
+        z-index: -1;
+        pointer-events: none;
+        background: linear-gradient(95deg, var(--tint), transparent 88%);
+        transform: scaleX(0);
+        transform-origin: left;
+        opacity: 0;
+        transition:
+          transform 0.32s ease-out,
+          opacity 0.23s;
+      }
+      nav a span,
+      nav a svg {
+        transition: transform 0.26s cubic-bezier(0.2, 0.8, 0.3, 1);
+      }
+      nav a[data-link="Portfolio"] {
+        --tint: #a37bff;
+      }
+      nav a[data-link="GitHub"] {
+        --tint: #c1c7ec;
+      }
+      .day nav a[data-link="GitHub"] {
+        --tint: #525d84;
+      }
+      nav a[data-link="Facebook"] {
+        --tint: #438bff;
+      }
+      nav a[data-link="Instagram"] {
+        --tint: #fa538e;
+      }
+      nav a[data-link="TikTok"] {
+        --tint: #1acac7;
+      }
+      nav a svg {
+        width: 29px;
+        height: 29px;
+        flex: none;
+        padding: 5px;
+        background: var(--logo);
+        color: white;
+        border-radius: 8px;
+      }
+      nav [data-link="Portfolio"] {
+        --logo: #7454c4;
+      }
+      nav [data-link="GitHub"] {
+        --logo: #36364a;
+      }
+      nav [data-link="Facebook"] {
+        --logo: #176ce1;
+      }
+      nav [data-link="Instagram"] {
+        --logo: radial-gradient(
+          circle at 20% 105%,
+          #ffd35e 5%,
+          #ff5139 33%,
+          #cb1677 60%,
+          #654ce1 94%
+        );
+      }
+      nav [data-link="Instagram"] svg {
+        padding: 3px;
+      }
+      nav [data-link="TikTok"] {
+        --logo: #080911;
+      }
+      nav small {
+        margin-left: auto;
+        color: var(--muted);
+        font:
+          400 14px/1.4 ui-monospace,
+          Consolas,
+          monospace;
+      }
+      @media (hover: hover) and (pointer: fine) {
+        nav a:hover {
+          border-radius: 12px;
+          background-image: none;
+        }
+        nav a:hover::before {
+          transform: translateX(0) scaleY(1);
+        }
+        nav a:hover::after {
+          transform: scaleX(1);
+          opacity: 0.19;
+        }
+        nav a:hover :is(span, svg) {
+          transform: translateX(6px);
+        }
+      }
+      nav a:is(.pressed, :focus-visible, :active) {
+        border-radius: 12px;
+        background-image: none;
+      }
+      nav a:is(.pressed, :focus-visible, :active)::before {
+        transform: translateX(0) scaleY(1);
+      }
+      nav a:is(.pressed, :focus-visible, :active)::after {
+        transform: scaleX(1);
+        opacity: 0.19;
+      }
+      nav a:is(.pressed, :focus-visible, :active) :is(span, svg) {
+        transform: translateX(6px);
+      }
+      nav a.pressed {
+        background-color: var(--focus);
+      }
+      nav a.pressed::after {
+        transition-duration: 0.14s;
+      }
+      nav a.pressed::before {
+        transition-duration: 0.11s;
+      }
+      nav a .ripple {
+        position: absolute;
+        z-index: -1;
+        pointer-events: none;
+        border-radius: 50%;
+        background: var(--tint);
+        width: 220%;
+        aspect-ratio: 1;
+        transform: translate(-50%, -50%) scale(0);
+        animation: touchWave 0.5s ease-out forwards;
+      }
+      @keyframes touchWave {
+        0% {
+          transform: translate(-50%, -50%) scale(0.02);
+          opacity: 0.38;
+        }
+        100% {
+          transform: translate(-50%, -50%) scale(1);
+          opacity: 0;
+        }
+      }
+      @media (prefers-reduced-motion: no-preference) {
+        nav a.pressed svg {
+          animation: touchIcon 0.36s ease-out;
+        }
+        @keyframes touchIcon {
+          0% {
+            scale: 1;
+          }
+          30% {
+            scale: 0.86;
+          }
+          68% {
+            scale: 1.1;
+          }
+          100% {
+            scale: 1;
+          }
+        }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        nav a .ripple {
+          display: none;
+        }
+        nav a.pressed :is(span, svg) {
+          transform: none;
+        }
+      }
+      nav a:active::after {
+        opacity: 0.3;
+      }
+      @media (max-width: 410px) {
+        nav a {
+          min-height: 50px;
+          padding-inline: 12px;
+          gap: 10px;
+          font-size: 15px;
+        }
+        nav a:not(:last-child) {
+          background-size: calc(100% - 63px) 1px;
+          background-position: 51px bottom;
+        }
+        nav small {
+          font-size: 13px;
+        }
+        .banner span {
+          padding: 6px 10px;
+          font-size: 15px;
+        }
+      }
+      @media (max-width: 330px) {
+        nav small {
+          display: none;
+        }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        nav a:is(:hover, :focus-visible, :active) :is(span, svg) {
+          transform: none;
+        }
+      }
+      .sky {
+        position: fixed;
+        inset: 0;
+        z-index: -1;
+        pointer-events: none;
+        overflow: hidden;
+        transition: opacity 0.45s;
+      }
+      .day .sky {
+        opacity: 0;
+      }
+      .star {
+        position: absolute;
+        background: white;
+        border-radius: 50%;
+        box-shadow: 0 0 6px white;
+      }
+      .meteor {
+        position: absolute;
+        width: 105px;
+        height: 2px;
+        opacity: 0;
+        background: linear-gradient(90deg, white, transparent);
+      }
+      @keyframes arrive {
+        from {
+          opacity: 0;
+          translate: 0 18px;
+        }
+        to {
+          opacity: 1;
+          translate: 0 0;
+        }
+      }
+      @keyframes float {
+        to {
+          transform: translateY(-6px);
+        }
+      }
+      @keyframes glow {
+        from {
+          opacity: 0.15;
+        }
+        to {
+          opacity: 1;
+        }
+      }
+      @keyframes shoot {
+        0% {
+          transform: rotate(-24deg) translateX(0);
+          opacity: 0;
+        }
+        3% {
+          opacity: 1;
+        }
+        17%,
+        100% {
+          transform: rotate(-24deg) translateX(-32vw);
+          opacity: 0;
+        }
+      }
+      @media (prefers-reduced-motion: no-preference) {
+        #avatar {
+          animation:
+            arrive 0.5s backwards,
+            float 2.5s ease-in-out infinite alternate;
+        }
+        h1,
+        p,
+        nav a {
+          animation: arrive 0.48s ease-out backwards;
+        }
+        h1 {
+          animation-delay: 0.07s;
+        }
+        p {
+          animation-delay: 0.13s;
+        }
+        nav a {
+          animation-delay: calc(0.18s + var(--order) * 0.075s);
+        }
+
+        .star {
+          animation: glow 1.7s ease-in-out infinite alternate;
+        }
+        .meteor {
+          animation: shoot 7s linear infinite;
+        }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        *,
+        *::after {
+          transition: none !important;
+        }
+        nav a,
+        nav svg,
+        #mode svg {
+          transform: none !important;
+        }
+      }
+      :focus-visible {
+        outline: 3px solid #ffda85;
+        outline-offset: 4px;
+      }
+      nav small.social-link {
+        flex: none;
+        white-space: nowrap;
+        color: #a49cbc;
+        font-size: 15px;
+      }
+      .day nav small.social-link {
+        color: #766d8b;
+      }
+      nav small.social-link i {
+        display: inline-block;
+        vertical-align: middle;
+        width: 16px;
+        height: 16px;
+        margin: -2px 3px 0;
+        color: var(--muted);
+        background: currentColor;
+        --arrow: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='M4 16L16 4M5 4H16V15' fill='none' stroke='black' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+        -webkit-mask: var(--arrow) center/contain no-repeat;
+        mask: var(--arrow) center/contain no-repeat;
+      }
+      nav a:is(:focus-visible, .pressed, :active) small.social-link i {
+        color: var(--tint);
+      }
+      @media (hover: hover) {
+        nav a:hover small.social-link i {
+          color: var(--tint);
+        }
+      }
+      @media (prefers-reduced-motion: no-preference) {
+        nav small.social-link i {
+          transition: color 0.18s;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <canvas aria-hidden="true"> </canvas>
+    <canvas id="skyDay" aria-hidden="true"></canvas>
+    <div class="sky" aria-hidden="true">
+      <i class="meteor" style="top: 9%; left: 34%"></i>
+      <i class="meteor" style="top: 24%; left: 94%; animation-delay: 3s"></i>
+    </div>
+    <div class="orbit" aria-hidden="true">
+      <i id="sun"></i><i id="moon"></i>
+    </div>
+    <canvas id="ridgeNight" aria-hidden="true"></canvas>
+    <canvas id="ridgeDay" aria-hidden="true"></canvas>
+    <main>
+      <div class="bar">
+        <i class="lights" aria-hidden="true"></i
+        ><span class="tab"><b aria-hidden="true">Hello!</b></span>
+        <button id="mode" aria-label="Toggle daylight">
+          <svg
+            aria-hidden="true"
+            viewBox="0 0 24 24"
+            fill="none"
+            style="
+              fill: none;
+              stroke: currentColor;
+              stroke-width: 1.7;
+              stroke-linecap: round;
+            "
+          >
+            <circle cx="12" cy="12" r="4" />
+            <path
+              d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"
+            />
+          </svg>
+        </button>
+      </div>
+      <section class="identity">
+        <img width="112" height="112" id="avatar" alt="Harry" />
+        <div>
+          <div class="intro">
+            <span class="greeting">Have a nice day 😉!</span
+            ><span class="caret" aria-hidden="true"></span>
+          </div>
+          <h1>Tâm Nguyễn</h1>
+          <p>
+            You can call me <strong>Harry</strong>
+            <span class="hand" aria-hidden="true"></span>
+          </p>
+        </div>
+      </section>
+      <nav aria-label="Personal links">
+        <div class="banner">
+          <svg
+            class="scene"
+            aria-hidden="true"
+            viewBox="0 0 180 48"
+            preserveAspectRatio="none"
+            shape-rendering="crispEdges"
+          >
+            <defs>
+              <linearGradient id="dusk" x2="0" y2="1">
+                <stop stop-color="var(--high)" />
+                <stop offset="1" stop-color="var(--low)" />
+              </linearGradient>
+              <path
+                id="pine"
+                d="M0 0h1v3h1v3h1v2h-1v1h2v3h-1v1h2v3h-4v3h-1v-3h-4v-3h2v-1h-1V9h2V8h-1V6h1V3h1Z"
+              />
+            </defs>
+            <rect width="180" height="48" fill="url(#dusk)" />
+            <path
+              class="nightStars"
+              fill="#ffeab4"
+              d="M74 7h1v1h-1zM88 15h1v1h-1zM99 4h1v1h-1zM118 9h1v1h-1zM143 5h1v1h-1zM165 9h1v1h-1zM107 12h1v1h-1zM130 3h1v1h-1z"
+            />
+            <path
+              fill="var(--peak)"
+              d="M0 37L80 23h6v-2h5v-2h6v-3h5v-2h4v3h5v3h6v3h6v3h12v-3h6v-3h5v-3h4v-3h4v-2h5v3h4v2h5v3h12v28H0Z"
+            />
+            <g fill="var(--wood)">
+              <use href="#pine" x="76" y="19" />
+              <use href="#pine" x="83" y="24" />
+              <use href="#pine" x="89" y="20" />
+              <use href="#pine" x="101" y="18" />
+              <use href="#pine" x="111" y="24" />
+              <use href="#pine" x="115" y="20" />
+              <use href="#pine" x="148" y="21" />
+              <use href="#pine" x="152" y="17" />
+              <use href="#pine" x="162" y="13" />
+              <use href="#pine" x="167" y="16" />
+              <use href="#pine" x="178" y="12" />
+              <path d="M0 36h106v-3h33v-2h41v17H0z" />
+            </g>
+
+            <g fill="#fff4e1">
+              <rect class="puff" x="136" y="14" width="3" height="2" />
+              <rect class="puff second" x="136" y="14" width="2" height="2" />
+            </g>
+            <path fill="#a75545" d="M117 29h29v12h-29z" />
+            <path fill="#73384b" d="M117 30h16v11h-16z" />
+            <path
+              fill="var(--roof)"
+              d="M113 31v-3h3v-3h3v-3h3v-3h13v-4h4v4h2v3h2v3h3v3h3v3h-17v-3h-3v-3h-2v-3h-3v3h-2v3h-3v3Z"
+            />
+            <path
+              fill="#f4a074"
+              d="M113 28h3v-3h3v-3h3v-3h3v3h-3v3h-3v3h-3v3h-3z"
+            />
+            <path
+              fill="var(--window)"
+              d="M123 28h4v3h-4zM135 32h3v4h-3zM139 32h3v4h-3zM120 34h3v3h-3zM126 33h4v7h-4z"
+            />
+            <g fill="var(--ground)">
+              <path d="M0 40h87v-3h17v2h14v1h25v-2h12v-3h25v13H0z" />
+              <use href="#pine" transform="translate(95 15) scale(1.4)" />
+              <use href="#pine" transform="translate(107 23)" />
+              <use href="#pine" transform="translate(156 18) scale(1.25)" />
+              <use href="#pine" transform="translate(173 3) scale(2.1)" />
+            </g>
+            <path
+              fill="#dd8c73"
+              d="M126 40h4v2h-4zM122 42h5v2h-5zM117 45h7v3h-7z"
+            />
+          </svg>
+          <span>Follow me</span>
+        </div>
+        <a href="http://harryx.vercel.app/" data-link="Portfolio">
+          <svg
+            aria-hidden="true"
+            viewBox="0 0 24 24"
+            style="
+              fill: none;
+              stroke: currentColor;
+              stroke-width: 1.8;
+              stroke-linejoin: round;
+            "
+          >
+            <rect x="2" y="7" width="20" height="14" rx="3" />
+            <path d="M8 7V5q0-2 2-2h4q2 0 2 2v2M2 12q10 4 20 0M12 12v4" />
+          </svg>
+          <span>Portfolio</span>
+          <small aria-hidden="true" class="social-link">[<i></i>]</small>
+        </a>
+        <a href="https://github.com/Harryy204" data-link="GitHub">
+          <svg aria-hidden="true" viewBox="0 0 24 24">
+            <path
+              d="M12 0a12 12 0 0 0-3.8 23.4c.6.1.8-.3.8-.6v-2.3c-3.3.7-4-1.4-4-1.4-.6-1.4-1.4-1.8-1.4-1.8-1-.7.1-.7.1-.7 1.2.1 1.9 1.3 1.9 1.3 1 1.9 2.8 1.4 3.5 1 .1-.8.4-1.3.8-1.6-2.7-.3-5.5-1.3-5.5-6a4.7 4.7 0 0 1 1.3-3.2c-.2-.3-.6-1.6.1-3.3 0 0 1-.3 3.4 1.3a12 12 0 0 1 6.1 0c2.3-1.6 3.3-1.3 3.3-1.3.7 1.7.3 3 .1 3.3a4.7 4.7 0 0 1 1.3 3.2c0 4.7-2.9 5.7-5.6 6 .5.4.9 1.2.9 2.4v3.1c0 .3.2.7.8.6A12 12 0 0 0 12 0"
+            /></svg
+          ><span>GitHub</span
+          ><small aria-hidden="true" class="social-link">[<i></i>]</small></a
+        >
+        <a href="https://www.facebook.com/duytam204" data-link="Facebook">
+          <svg aria-hidden="true" viewBox="0 0 24 24">
+            <path
+              fill="white"
+              d="M10 24V14H7v-4h3V8q0-5 5-5h3v3.6h-2q-2 0-2 2V10h4l-.7 4H14v10Z"
+            /></svg
+          ><span>Facebook</span
+          ><small aria-hidden="true" class="social-link">[<i></i>]</small></a
+        >
+        <a href="https://www.instagram.com/_harry204_" data-link="Instagram">
+          <svg aria-hidden="true" viewBox="0 0 26 26">
+            <g fill="none" stroke="white" stroke-width="2">
+              <rect x="4" y="4" width="18" height="18" rx="5" />
+              <circle cx="13" cy="13" r="4.4" />
+            </g>
+            <circle fill="white" cx="19" cy="7" r="1.3" /></svg
+          ><span>Instagram</span
+          ><small aria-hidden="true" class="social-link">[<i></i>]</small></a
+        >
+        <a href="https://www.tiktok.com/@harry_music7" data-link="TikTok">
+          <svg aria-hidden="true" viewBox="0 0 26 26">
+            <path
+              id="note"
+              fill="#ff3060"
+              d="M14 3h4q1 5 6 5v4q-4 0-6-2v7a7 7 0 1 1-8-7v4a3 3 0 1 0 4 3Z"
+            />
+            <use
+              href="#note"
+              x="-2"
+              y="-2"
+              style="filter: hue-rotate(180deg)"
+            />
+            <path
+              fill="white"
+              d="M13 2h4q1 5 6 5v4q-4 0-6-2v7a7 7 0 1 1-8-7v4a3 3 0 1 0 4 3Z"
+            /></svg
+          ><span>TikTok</span
+          ><small aria-hidden="true" class="social-link">[<i></i>]</small></a
+        >
+      </nav>
+
+      <footer>
+        <span aria-hidden="true">&lt;/&gt;</span
+        ><span>My corner of the internet.</span><span aria-hidden="true">♡</span>
+      </footer>
+    </main>
+    <script>
+      function readSetting(key) {
+        try {
+          return localStorage.getItem("harry:" + key) || "";
+        } catch {
+          return "";
+        }
+      }
+      function saveSetting(key, value) {
+        try {
+          localStorage.setItem("harry:" + key, value);
+        } catch {}
+      }
+      document.querySelectorAll("nav a").forEach((link, index) => {
+        link.style.setProperty("--order", index);
+        let releaseTimer, wave, pointer, startX, startY;
+        function resetTouch() {
+          clearTimeout(releaseTimer);
+          link.classList.remove("pressed");
+          wave?.remove();
+          wave = null;
+          pointer = null;
+        }
+        link.addEventListener(
+          "pointerdown",
+          (event) => {
+            if (
+              event.pointerType === "mouse" ||
+              !event.isPrimary ||
+              event.button !== 0
+            )
+              return;
+            resetTouch();
+            pointer = event.pointerId;
+            startX = event.clientX;
+            startY = event.clientY;
+            link.classList.add("pressed");
+            if (!reduced.matches) {
+              const box = link.getBoundingClientRect();
+              wave = document.createElement("i");
+              wave.className = "ripple";
+              wave.setAttribute("aria-hidden", "true");
+              wave.style.left = startX - box.left + "px";
+              wave.style.top = startY - box.top + "px";
+              link.append(wave);
+            }
+            releaseTimer = setTimeout(resetTouch, 1200);
+          },
+          { passive: true },
+        );
+        link.addEventListener(
+          "pointermove",
+          (event) => {
+            if (
+              pointer === event.pointerId &&
+              Math.hypot(event.clientX - startX, event.clientY - startY) > 10
+            )
+              resetTouch();
+          },
+          { passive: true },
+        );
+        link.addEventListener("pointercancel", resetTouch);
+        link.addEventListener("pointerup", (event) => {
+          if (pointer !== event.pointerId) return;
+          clearTimeout(releaseTimer);
+          pointer = null;
+          releaseTimer = setTimeout(resetTouch, reduced.matches ? 140 : 420);
+        });
+      });
+
+      const stars = document.querySelector(".sky");
+      for (let n = 0; n < 48; n++) {
+        const star = document.createElement("i");
+        star.className = "star";
+        star.style.cssText = `left:${Math.random() * 100}%;top:${Math.random() * 50}%;
+    width:2px;height:2px;animation-delay:${-Math.random() * 4}s;
+    animation-duration:${1 + Math.random() * 2}s`;
+        stars.append(star);
+      }
+
+      const mode = document.getElementById("mode");
+      const canvases = document.querySelectorAll("canvas");
+      function draw(c, day, ridge) {
+        const g = c.getContext("2d");
+        let w = innerWidth,
+          h = innerHeight,
+          r = Math.min(devicePixelRatio, 2),
+          seed = 77,
+          R = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+        c.width = w * r;
+        c.height = h * r;
+        g.scale(r, r);
+        if (!ridge) {
+          let sky = g.createLinearGradient(0, 0, 0, h * 0.77);
+          (day
+            ? ["#89caff", "#ceeaff", "#ffe3cf", "#ffa890"]
+            : ["#080d25", "#24235c", "#7455ad", "#ffae99"]
+          ).forEach((v, j) => sky.addColorStop(j / 3, v));
+          g.fillStyle = sky;
+          g.fillRect(0, 0, w, h);
+          if (!day) {
+            for (let j = 0; j < w * 0.62; j++) {
+              g.fillStyle = "rgba(255,255,255," + R() * 0.85 + ")";
+              g.beginPath();
+              g.arc(R() * w, R() * h * 0.68, R() ** 3 * 1.35 + 0.23, 0, 7);
+              g.fill();
+            }
+          }
+          return;
+        }
+        seed = 77;
+        // Các lớp núi và rừng thông.
+        (day
+          ? ["#bd9fa6", "#998ba0", "#786f91", "#484967", "#232943"]
+          : ["#86629a", "#5d4887", "#392e62", "#201d43", "#0b1026"]
+        ).forEach((color, j) => {
+          g.fillStyle = color;
+          let noise = 0;
+          for (let x = 0; x < w; x += 2) {
+            noise = noise * 0.965 + R() * 4 - 2;
+            let y =
+              h *
+                (0.59 +
+                  j * 0.065 +
+                  0.12 * Math.sin((x / w) * 3.14) +
+                  0.046 * Math.sin((x / w) * 13 + j * 4) +
+                  0.025 * Math.sin(x / 31 + j)) +
+              noise;
+            g.fillRect(x, y, 2.2, h);
+            if (j > 1 && R() < 0.42) {
+              let t = (R() ** 2 + 0.15) * [0, 0, 15, 46, 110][j];
+              for (let a = 0; a < 8; a++) {
+                let b = y - t + t * a * 0.11,
+                  z = t * (a + 2) * 0.018;
+                g.beginPath();
+                g.moveTo(x, b);
+                g.lineTo(x - z, b + t * 0.32);
+                g.lineTo(x + z, b + t * 0.32);
+                g.fill();
+              }
+            }
+          }
+        });
+      }
+      const sunIcon = mode.innerHTML;
+      const moonIcon =
+        '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 14A9 9 0 0 1 10 3a9 9 0 1 0 11 11Z"/></svg>';
+      function setTheme(day) {
+        document.body.classList.toggle("day", day);
+        mode.innerHTML = day ? moonIcon : sunIcon;
+        mode.setAttribute(
+          "aria-label",
+          day ? "Switch to night" : "Switch to daylight",
+        );
+      }
+
+      const orbitDuration = 1750;
+      const sun = document.getElementById("sun");
+      const moon = document.getElementById("moon");
+      const reduced = matchMedia("(prefers-reduced-motion: reduce)");
+      let angle = readSetting("theme") === "day" ? Math.PI : 0;
+      let destination = angle;
+      let flight = 0;
+
+      function positionBodies() {
+        const width = innerWidth;
+        const height = innerHeight;
+        const radius = Math.min(width * 0.455, height * 0.525);
+        const cx = width / 2;
+        const cy = radius + Math.max(40, height * 0.078);
+        const offset = width <= 760 ? -0.32 : -0.49;
+        const x = -radius * Math.sin(angle + offset);
+        const y = -radius * Math.cos(angle + offset);
+        function place(node, dx, dy) {
+          node.style.transform = `translate3d(${cx + dx}px,${cy + dy}px,0) translate(-50%,-50%)`;
+          
+          node.style.opacity = Math.max(
+            0,
+            Math.min(1, (0.62 - dy / radius) * 4),
+          );
+        }
+        place(moon, x, y);
+        place(sun, -x, -y);
+      }
+
+      function advanceOrbit() {
+        cancelAnimationFrame(flight);
+        const start = angle;
+        destination += Math.PI;
+        const end = destination;
+        if (reduced.matches) {
+          angle = end;
+          positionBodies();
+          return;
+        }
+        const began = performance.now();
+        function step(now) {
+          const t = Math.max(0, Math.min(1, (now - began) / orbitDuration));
+          angle = start + (end - start) * t * t * (3 - 2 * t);
+          positionBodies();
+          if (t < 1) flight = requestAnimationFrame(step);
+        }
+        flight = requestAnimationFrame(step);
+      }
+
+      mode.onclick = () => {
+        const day = !document.body.classList.contains("day");
+        setTheme(day);
+        advanceOrbit();
+        saveSetting("theme", day ? "day" : "night");
+      };
+      function paint() {
+        draw(canvases[0], false);
+        draw(canvases[1], true);
+        draw(canvases[2], false, true);
+        draw(canvases[3], true, true);
+        positionBodies();
+      }
+      let frame;
+      window.addEventListener("resize", () => {
+        cancelAnimationFrame(frame);
+        frame = requestAnimationFrame(paint);
+      });
+      paint();
+      setTheme(readSetting("theme") === "day");
+
+      // Ảnh nhúng để mở được ngay cả khi không có mạng.
+      document.getElementById("avatar").src =
+        avatarUrl ||
+        "IMG_1795336706360_1795336723884.jpg" 
+      </script>
+  </body>
+</html>
